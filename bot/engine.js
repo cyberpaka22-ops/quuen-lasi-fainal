@@ -467,7 +467,7 @@ async function startSession(number, res = null, forcedSessionId = null) {
 
   const xnumber = String(number || '').replace(/[^0-9]/g, '');
   if (xnumber.length < 7 || xnumber.length > 16) {
-    if (res && !res.headersSent) res.status(400).json({ error: 'Enter a valid WhatsApp number with country code (e.g. 94771234567).' });
+    if (res && !res.headersSent) res.status(400).json({ error: 'Enter a valid WhatsApp number with country code (e.g. 94766619363).' });
     return;
   }
 
