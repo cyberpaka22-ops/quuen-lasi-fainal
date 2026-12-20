@@ -1,0 +1,12 @@
+export default function AdminPage() {
+  return (
+    <main className="min-h-screen bg-[#f6f6f6] text-[#0a0a0a] flex items-center justify-center p-6">
+      <div className="max-w-md w-full border border-[#dcdcdc] bg-white rounded-md p-6">
+        <h1 className="text-xl font-semibold">Not Found</h1>
+        <p className="text-sm text-[#5f5f5f] mt-2">
+          This page is unavailable.
+        </p>
+      </div>
+    </main>
+  );
+}
