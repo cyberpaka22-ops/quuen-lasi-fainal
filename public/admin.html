@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queen Lasii Mini — Admin Console</title>
+  <meta name="description" content="Queen Lasii Mini multi-bot administration console for managing up to 100 WhatsApp sessions, isolated settings, commands, and logs." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/assets/qlm-logo-mark.jpg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body>
+  <!-- Auth Gate -->
+  <div id="auth-view" class="page-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="brand-link">
+          <span class="logo-mark">
+            <img src="/assets/qlm-logo-mark.jpg" alt="Queen Lasii Mini logo" referrerpolicy="no-referrer" />
+          </span>
+          <span class="brand-wordmark">Queen Lasii Mini</span>
+        </a>
+        <nav class="topnav-links" aria-label="Primary">
+          <a href="/" class="topnav-link">Pairing Portal</a>
+        </nav>
+        <div class="topnav-action">
+          <a href="/" class="btn btn-sm">Back to portal</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="gate-wrap">
+      <section class="gate-card">
+        <div style="margin-bottom: 18px;">
+          <span class="logo-mark logo-mark-lg">
+            <img src="/assets/qlm-logo-mark.jpg" alt="Queen Lasii Mini logo" referrerpolicy="no-referrer" />
+          </span>
+        </div>
+        <h1 class="card-heading" id="auth-title" style="font-size: 22px;">Admin sign in</h1>
+        <p class="card-sub" id="auth-sub">Enter your admin passcode to manage connected bots and global defaults.</p>
+
+        <form id="auth-form">
+          <div class="field">
+            <label for="passcode-input" class="field-label">Passcode</label>
+            <input id="passcode-input" type="password" class="input mono" placeholder="Minimum 6 characters" autocomplete="current-password" required />
+          </div>
+          <div id="auth-error" class="alert alert-error hidden" style="margin-bottom: 14px; margin-top: 0;"></div>
+          <button type="submit" id="auth-submit" class="btn btn-primary btn-lg" style="width: 100%;">
+            Unlock console
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Authenticated Admin Sidebar Workspace -->
+  <div id="dashboard-view" class="workspace hidden">
+    <aside class="sidebar">
+      <div>
+        <a href="/" class="sidebar-brand">
+          <span class="logo-mark">
+            <img src="/assets/qlm-logo-mark.jpg" alt="Queen Lasii Mini logo" referrerpolicy="no-referrer" />
+          </span>
+          <span class="brand-wordmark">Queen Lasii Mini</span>
+        </a>
+
+        <div class="sidebar-meta">
+          <div class="sidebar-bot-name">Admin Console</div>
+          <div class="sidebar-sub" id="sb-capacity">0 / 100 sessions</div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <button type="button" class="nav-item active" data-tab="sessions">Sessions</button>
+          <button type="button" class="nav-item" data-tab="settings">Bot settings</button>
+          <button type="button" class="nav-item" data-tab="commands">Commands</button>
+          <button type="button" class="nav-item" data-tab="logs">Activity logs</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="/" class="nav-item">Pairing portal</a>
+        <button type="button" class="nav-item" id="logout-btn">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="ws-topbar">
+        <div class="breadcrumb">
+          <span>Admin</span>
+          <span aria-hidden="true">/</span>
+          <strong id="adm-breadcrumb-page">Sessions</strong>
+        </div>
+        <div class="ws-topbar-actions">
+          <button type="button" class="btn btn-sm" id="refresh-btn">Refresh</button>
+        </div>
+      </header>
+
+      <main class="ws-content">
+        <div id="storage-warning" class="alert alert-warn hidden" style="margin-top: 0; margin-bottom: 20px;"></div>
+
+        <!-- Compact hairline KPI strip -->
+        <section class="kpi-row" aria-label="Platform metrics">
+          <div class="kpi-cell">
+            <div class="kpi-label">Connected</div>
+            <div class="kpi-value" id="ov-connected">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Capacity</div>
+            <div class="kpi-value" id="ov-capacity">0 / 100</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Commands</div>
+            <div class="kpi-value" id="ov-commands">0</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Memory</div>
+            <div class="kpi-value" id="ov-memory">0 MB</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Database</div>
+            <div class="kpi-value" id="ov-storage" style="font-size: 16px; padding-top: 4px;">—</div>
+          </div>
+        </section>
+
+        <!-- Sessions Tab -->
+        <section id="tab-sessions">
+          <div class="toolbar">
+            <input id="sessions-search" class="input search-box" type="search" placeholder="Search by phone or session ID..." />
+            <span class="hint mono" id="sessions-count" style="margin: 0;">0 / 100</span>
+          </div>
+          <div id="sessions-notice" class="alert alert-ok hidden" style="margin-top: 0; margin-bottom: 14px;"></div>
+          <div id="sessions-error" class="alert alert-error hidden" style="margin-top: 0; margin-bottom: 14px;"></div>
+          <div class="table-surface">
+            <table>
+              <thead>
+                <tr>
+                  <th>Session ID</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th>PIN</th>
+                  <th>Config</th>
+                  <th>Updated</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sessions-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Settings Tab -->
+        <section id="tab-settings" class="surface-panel hidden">
+          <div class="form-section" style="padding-top: 0;">
+            <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 240px;">
+                <label class="field-label" for="settings-session-select">Target session (isolated settings)</label>
+                <select id="settings-session-select" class="select mono"></select>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <span id="settings-scope-badge" class="hint" style="margin: 0;">Global defaults</span>
+                <button type="button" id="reset-session-settings-btn" class="btn btn-sm hidden">Reset overrides</button>
+              </div>
+            </div>
+          </div>
+
+          <form id="settings-form">
+            <div class="form-section">
+              <h2 class="section-title">Identity &amp; AI</h2>
+              <p class="section-desc">Configure bot name, prefix, access mode, owner number, and preferred AI model.</p>
+              <div class="grid-3">
+                <div>
+                  <label class="field-label" for="set-bot-name">Bot name</label>
+                  <input id="set-bot-name" class="input" type="text" maxlength="40" />
+                </div>
+                <div>
+                  <label class="field-label" for="set-prefix">Command prefix</label>
+                  <input id="set-prefix" class="input mono" type="text" maxlength="3" />
+                </div>
+                <div>
+                  <label class="field-label" for="set-mode">Bot mode</label>
+                  <select id="set-mode" class="select">
+                    <option value="public">Public (everyone)</option>
+                    <option value="private">Private (owner only)</option>
+                    <option value="groups">Groups only</option>
+                    <option value="inbox">Inbox only</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="set-owner">Owner number</label>
+                  <input id="set-owner" class="input mono" type="text" placeholder="94771234567" />
+                </div>
+                <div>
+                  <label class="field-label" for="set-ai-provider">AI provider</label>
+                  <select id="set-ai-provider" class="select">
+                    <option value="auto">Auto (best available)</option>
+                    <option value="gemini">Gemini</option>
+                    <option value="claude">Claude</option>
+                    <option value="llama">Llama</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="set-cooldown">Status cooldown (minutes)</label>
+                  <input id="set-cooldown" class="input mono" type="number" min="0" max="1440" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2 class="section-title">Replies &amp; reactions</h2>
+              <p class="section-desc">Customize automatic status replies and anti-call rejection messages.</p>
+              <div class="field">
+                <label class="field-label" for="set-status-emojis">Status react emojis (comma separated)</label>
+                <input id="set-status-emojis" class="input" type="text" placeholder="👑, 💛, ✨" />
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="set-status-msg">Status auto reply ({name}, {bot})</label>
+                  <textarea id="set-status-msg" class="textarea"></textarea>
+                </div>
+                <div>
+                  <label class="field-label" for="set-anticall-msg">Anti-call reject message</label>
+                  <textarea id="set-anticall-msg" class="textarea"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2 class="section-title">Automation switches</h2>
+              <p class="section-desc">Enable or disable features for the selected target.</p>
+              <div class="toggle-list" id="toggles-container"></div>
+            </div>
+
+            <div class="action-bar">
+              <span id="save-status" class="hint" style="margin: 0;"></span>
+              <button type="submit" id="save-settings-btn" class="btn btn-primary">Save settings</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Commands Tab -->
+        <section id="tab-commands" class="hidden">
+          <div class="toolbar">
+            <input id="commands-search" class="input search-box" type="search" placeholder="Search commands..." />
+            <span class="hint mono" id="commands-count" style="margin: 0;">0 commands</span>
+          </div>
+          <div class="table-surface">
+            <table>
+              <thead>
+                <tr>
+                  <th>Command</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Enabled</th>
+                  <th>Admin only</th>
+                  <th>Owner only</th>
+                </tr>
+              </thead>
+              <tbody id="commands-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Logs Tab -->
+        <section id="tab-logs" class="hidden">
+          <div class="grid-2">
+            <div>
+              <h2 class="section-title" style="margin-bottom: 10px;">Recent commands</h2>
+              <div class="table-surface">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Command</th>
+                      <th>Sender</th>
+                      <th>Result</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cmd-logs-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h2 class="section-title" style="margin-bottom: 10px;">Status auto replies</h2>
+              <div class="table-surface">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Message</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="status-logs-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    // Keep admin bearer token in JS memory only (never localStorage/sessionStorage)
+    let token = '';
+    let authConfigured = true;
+    let selectedSessionId = '__global__';
+    let runtimeSettings = {};
+    let sessionOverrides = {};
+    let knownSessions = [];
+    let knownCommands = [];
+    let lastRuntimeMap = {};
+    let maxSessionsLimit = 100;
+
+    const TOGGLE_DEFS = [
+      ['AUTO_READ_STATUS', 'Auto read status', 'Mark incoming WhatsApp statuses as read'],
+      ['AUTO_REACT_STATUS', 'Auto react status', 'React automatically to contacts statuses'],
+      ['AUTO_REPLY_STATUS', 'Status auto reply', 'Send custom DM reply when viewing status'],
+      ['AUTO_READ_MESSAGES', 'Auto read messages', 'Send read receipts on incoming chats'],
+      ['AUTO_REACT', 'Auto react messages', 'React to incoming private and group messages'],
+      ['AUTO_TYPING', 'Auto typing', 'Show typing indicator before command replies'],
+      ['AUTO_RECORDING', 'Auto recording', 'Show audio recording indicator on commands'],
+      ['ANTI_CALL', 'Anti-call reject', 'Automatically reject incoming WhatsApp calls'],
+      ['ANTI_DELETE', 'Anti-delete recovery', 'Forward deleted messages to bot owner chat'],
+      ['WELCOME_ENABLED', 'Group welcome', 'Send group welcome and goodbye messages'],
+      ['AI_ENABLED', 'Nexa AI assistant', 'Enable AI chat and commands for this session'],
+      ['AI_PREFIXLESS_WAKE', 'Prefixless "Nexa" wake', 'Respond when messages begin with Nexa'],
+      ['AI_VOICE_WAKE', 'Voice note wake', 'Respond to voice notes calling Nexa']
+    ];
+
+    const TAB_LABELS = {
+      sessions: 'Sessions',
+      settings: 'Bot settings',
+      commands: 'Commands',
+      logs: 'Activity logs'
+    };
+
+    const authView = document.getElementById('auth-view');
+    const dashView = document.getElementById('dashboard-view');
+    const logoutBtn = document.getElementById('logout-btn');
+    const authError = document.getElementById('auth-error');
+    const sessionSelect = document.getElementById('settings-session-select');
+    const scopeBadge = document.getElementById('settings-scope-badge');
+    const resetBtn = document.getElementById('reset-session-settings-btn');
+    const storageWarnEl = document.getElementById('storage-warning');
+
+    async function apiFetch(url, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        token = '';
+        showAuth();
+        throw new Error('Session expired. Sign in again.');
+      }
+      return res;
+    }
+
+    function showAuth() {
+      dashView.classList.add('hidden');
+      authView.classList.remove('hidden');
+    }
+
+    function switchTab(target) {
+      document.querySelectorAll('.nav-item[data-tab]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === target);
+      });
+      ['sessions', 'settings', 'commands', 'logs'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+      });
+      document.getElementById('adm-breadcrumb-page').textContent = TAB_LABELS[target] || 'Sessions';
+    }
+
+    async function initAuth() {
+      if (token) {
+        try {
+          await loadDashboard();
+          return;
+        } catch {
+          token = '';
+        }
+      }
+      const res = await fetch('/api/admin/auth/status');
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 403 && data.licensed === false) {
+        document.getElementById('auth-title').textContent = 'Base locked';
+        document.getElementById('auth-sub').textContent = data.error || 'Configure a valid GitHub Raw JSON license URL to unlock.';
+        document.getElementById('auth-submit').disabled = true;
+        showAuth();
+        return;
+      }
+      document.getElementById('auth-submit').disabled = false;
+      authConfigured = Boolean(data.configured);
+      document.getElementById('auth-title').textContent = authConfigured ? 'Admin sign in' : 'Create admin passcode';
+      document.getElementById('auth-sub').textContent = authConfigured
+        ? 'Enter your admin passcode to manage connected bots and global defaults.'
+        : 'First-time setup: choose a passcode (min 6 chars) to secure this console.';
+      document.getElementById('auth-submit').textContent = authConfigured ? 'Unlock console' : 'Set passcode & continue';
+      showAuth();
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.classList.add('hidden');
+      const password = document.getElementById('passcode-input').value.trim();
+      const endpoint = authConfigured ? '/api/admin/auth/login' : '/api/admin/auth/claim';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) throw new Error(data.error || 'Authentication failed.');
+        token = data.token;
+        document.getElementById('passcode-input').value = '';
+        await loadDashboard();
+      } catch (err) {
+        authError.textContent = err.message;
+        authError.classList.remove('hidden');
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      token = '';
+      initAuth();
+    });
+
+    document.querySelectorAll('.nav-item[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+
+    function createSwitch(checked, onToggle) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'switch';
+      btn.setAttribute('role', 'switch');
+      btn.setAttribute('aria-checked', String(Boolean(checked)));
+      const thumb = document.createElement('span');
+      thumb.className = 'switch-thumb';
+      btn.appendChild(thumb);
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-checked') !== 'true';
+        btn.setAttribute('aria-checked', String(next));
+        onToggle(next);
+      });
+      return btn;
+    }
+
+    function populateSessionSelect(sessions, runtimeMap) {
+      const validIds = new Set(['__global__', ...sessions.map((s) => s.session_id)]);
+      if (!validIds.has(selectedSessionId)) {
+        selectedSessionId = sessions[0]?.session_id || '__global__';
+      }
+
+      sessionSelect.replaceChildren();
+      const globalOpt = document.createElement('option');
+      globalOpt.value = '__global__';
+      globalOpt.textContent = 'Global defaults (fallback for new sessions)';
+      sessionSelect.appendChild(globalOpt);
+
+      for (const s of sessions) {
+        const online = Boolean(runtimeMap[s.session_id]);
+        const stateLabel = online ? 'Online' : String(s.status || 'disconnected');
+        const opt = document.createElement('option');
+        opt.value = s.session_id;
+        opt.textContent = `${s.session_id} · ${s.phone_number || '—'} · ${stateLabel}`;
+        sessionSelect.appendChild(opt);
+      }
+
+      sessionSelect.value = selectedSessionId;
+    }
+
+    function updateScopeUi() {
+      const isGlobal = selectedSessionId === '__global__';
+      const ovCount = Object.keys(sessionOverrides || {}).length;
+      if (isGlobal) {
+        scopeBadge.textContent = 'Editing global defaults';
+        resetBtn.classList.add('hidden');
+      } else {
+        scopeBadge.textContent = ovCount
+          ? `Isolated session · ${ovCount} custom overrides`
+          : 'Isolated session · using defaults';
+        resetBtn.classList.toggle('hidden', ovCount === 0);
+      }
+    }
+
+    function renderSettingsForm(s) {
+      document.getElementById('set-bot-name').value = s.BOT_NAME || 'Queen Lasii Mini';
+      document.getElementById('set-prefix').value = s.PREFIX || '.';
+      document.getElementById('set-mode').value = s.BOT_MODE || 'public';
+      document.getElementById('set-owner').value = s.OWNER_NUMBER || '';
+      document.getElementById('set-ai-provider').value = s.AI_PROVIDER || 'auto';
+      document.getElementById('set-cooldown').value = String(s.STATUS_REPLY_COOLDOWN_MIN ?? 30);
+      document.getElementById('set-status-emojis').value = Array.isArray(s.STATUS_REACT_EMOJIS)
+        ? s.STATUS_REACT_EMOJIS.join(', ')
+        : '';
+      document.getElementById('set-status-msg').value = s.STATUS_REPLY_MESSAGE || '';
+      document.getElementById('set-anticall-msg').value = s.ANTI_CALL_MESSAGE || '';
+
+      const container = document.getElementById('toggles-container');
+      container.replaceChildren();
+      for (const [key, title, desc] of TOGGLE_DEFS) {
+        const row = document.createElement('div');
+        row.className = 'toggle-item';
+        const info = document.createElement('div');
+        const t = document.createElement('div');
+        t.className = 'toggle-title';
+        t.textContent = title;
+        const d = document.createElement('div');
+        d.className = 'toggle-desc';
+        d.textContent = desc;
+        info.append(t, d);
+
+        const sw = createSwitch(Boolean(s[key]), (next) => {
+          runtimeSettings[key] = next;
+        });
+        row.append(info, sw);
+        container.appendChild(row);
+      }
+      updateScopeUi();
+    }
+
+    async function loadSessionSettings(targetSessionId) {
+      selectedSessionId = targetSessionId || '__global__';
+      sessionSelect.value = selectedSessionId;
+      const res = await apiFetch(`/api/admin/settings?sessionId=${encodeURIComponent(selectedSessionId)}`);
+      const data = await res.json();
+      runtimeSettings = { ...data.runtime };
+      sessionOverrides = { ...(data.overrides || {}) };
+      renderSettingsForm(runtimeSettings);
+    }
+
+    sessionSelect.addEventListener('change', async () => {
+      sessionSelect.dataset.userPicked = '1';
+      document.getElementById('save-status').textContent = '';
+      await loadSessionSettings(sessionSelect.value).catch(() => {});
+    });
+
+    resetBtn.addEventListener('click', async () => {
+      if (selectedSessionId === '__global__') return;
+      const statusEl = document.getElementById('save-status');
+      resetBtn.disabled = true;
+      statusEl.textContent = 'Resetting overrides...';
+      try {
+        const res = await apiFetch(`/api/admin/settings?sessionId=${encodeURIComponent(selectedSessionId)}`, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Reset failed');
+        runtimeSettings = { ...data.runtime };
+        sessionOverrides = {};
+        renderSettingsForm(runtimeSettings);
+        statusEl.textContent = 'Session reset to global defaults.';
+        await loadDashboard(false);
+      } catch (err) {
+        statusEl.textContent = err.message;
+      } finally {
+        resetBtn.disabled = false;
+      }
+    });
+
+    function renderCommandsTable(cmds) {
+      const q = document.getElementById('commands-search').value.trim().toLowerCase();
+      const filtered = cmds.filter((c) => {
+        if (!q) return true;
+        return (
+          String(c.command_name || '').toLowerCase().includes(q) ||
+          String(c.category || '').toLowerCase().includes(q) ||
+          String(c.description || '').toLowerCase().includes(q)
+        );
+      });
+      document.getElementById('commands-count').textContent = `${filtered.length} / ${cmds.length} commands`;
+      const tbody = document.getElementById('commands-body');
+      tbody.replaceChildren();
+      if (!filtered.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.style.color = 'var(--ink-muted)';
+        td.textContent = 'No matching commands found.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      for (const c of filtered) {
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td');
+        tdName.className = 'mono';
+        tdName.style.fontWeight = '500';
+        tdName.textContent = `.${c.command_name}`;
+        const tdCat = document.createElement('td');
+        tdCat.style.color = 'var(--ink-muted)';
+        tdCat.textContent = String(c.category || 'misc');
+        const tdDesc = document.createElement('td');
+        tdDesc.textContent = c.description || '—';
+
+        const makeFlagTd = (field) => {
+          const td = document.createElement('td');
+          const sw = createSwitch(Boolean(c[field]), async (next) => {
+            await apiFetch(`/api/admin/commands/${encodeURIComponent(c.command_name)}`, {
+              method: 'PUT',
+              body: JSON.stringify({ [field]: next })
+            });
+            c[field] = next;
+          });
+          td.appendChild(sw);
+          return td;
+        };
+
+        tr.append(tdName, tdCat, tdDesc, makeFlagTd('is_enabled'), makeFlagTd('admin_only'), makeFlagTd('owner_only'));
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById('commands-search').addEventListener('input', () => {
+      renderCommandsTable(knownCommands);
+    });
+
+    function showSessionsMsg(okMsg, errMsg) {
+      const okEl = document.getElementById('sessions-notice');
+      const errEl = document.getElementById('sessions-error');
+      if (okMsg) {
+        okEl.textContent = okMsg;
+        okEl.classList.remove('hidden');
+        errEl.classList.add('hidden');
+      } else if (errMsg) {
+        errEl.textContent = errMsg;
+        errEl.classList.remove('hidden');
+        okEl.classList.add('hidden');
+      } else {
+        okEl.classList.add('hidden');
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function renderSessionsTable(sessions, runtimeMap) {
+      const tbody = document.getElementById('sessions-body');
+      tbody.replaceChildren();
+      const query = document.getElementById('sessions-search').value.trim().toLowerCase();
+      const filtered = sessions.filter((s) => {
+        if (!query) return true;
+        return (
+          String(s.session_id || '').toLowerCase().includes(query) ||
+          String(s.phone_number || '').toLowerCase().includes(query)
+        );
+      });
+
+      document.getElementById('sessions-count').textContent = `${filtered.length} shown · ${sessions.length} / ${maxSessionsLimit}`;
+
+      if (!filtered.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.style.color = 'var(--ink-muted)';
+        td.textContent = sessions.length
+          ? 'No sessions match your search filter.'
+          : 'No paired WhatsApp sessions yet. Users can pair from the Pairing Portal.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      for (const s of filtered) {
+        const tr = document.createElement('tr');
+        const online = Boolean(runtimeMap[s.session_id]);
+        const rawStatus = String(s.status || 'disconnected').toLowerCase();
+        const isLoggedOut = rawStatus === 'logged_out' && !online;
+
+        const tdId = document.createElement('td');
+        tdId.className = 'mono';
+        tdId.style.fontWeight = '500';
+        tdId.textContent = s.session_id;
+
+        const tdPhone = document.createElement('td');
+        tdPhone.className = 'mono';
+        tdPhone.textContent = s.phone_number || '—';
+
+        const tdStatus = document.createElement('td');
+        tdStatus.className = 'state-text';
+        if (online) {
+          tdStatus.classList.add('state-online');
+          tdStatus.textContent = 'Online';
+        } else if (rawStatus === 'pairing') {
+          tdStatus.classList.add('state-pairing');
+          tdStatus.textContent = 'Pairing';
+        } else {
+          tdStatus.classList.add('state-offline');
+          tdStatus.textContent = rawStatus.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+        }
+
+        const tdPin = document.createElement('td');
+        tdPin.className = `state-text ${s.hasPin ? 'state-online' : 'state-muted'}`;
+        tdPin.textContent = s.hasPin ? 'PIN set' : 'No PIN';
+
+        const tdCfg = document.createElement('td');
+        tdCfg.className = 'mono';
+        tdCfg.style.color = 'var(--ink-secondary)';
+        const sum = s.settingsSummary || {};
+        const offLabel = sum.disabledCount ? ` · ${sum.disabledCount} off` : '';
+        tdCfg.textContent = `${sum.prefix || '.'} · ${String(sum.botMode || 'public')}${sum.customCount ? ` (${sum.customCount})` : ''}${offLabel}`;
+
+        const tdTime = document.createElement('td');
+        tdTime.className = 'mono';
+        tdTime.style.color = 'var(--ink-muted)';
+        tdTime.textContent = s.updated_at ? new Date(s.updated_at).toLocaleDateString() : '—';
+
+        const tdAct = document.createElement('td');
+        const btnGroup = document.createElement('div');
+        btnGroup.className = 'row-actions';
+
+        const cfgBtn = document.createElement('button');
+        cfgBtn.type = 'button';
+        cfgBtn.className = 'btn btn-sm';
+        cfgBtn.textContent = 'Settings';
+        cfgBtn.addEventListener('click', async () => {
+          await loadSessionSettings(s.session_id);
+          switchTab('settings');
+        });
+
+        const pinEditor = document.createElement('div');
+        pinEditor.className = 'inline-editor hidden';
+        const pinInput = document.createElement('input');
+        pinInput.type = 'password';
+        pinInput.className = 'input mono';
+        pinInput.placeholder = 'New PIN (6+)';
+        pinInput.minLength = 6;
+        pinInput.maxLength = 64;
+        const pinSaveBtn = document.createElement('button');
+        pinSaveBtn.type = 'button';
+        pinSaveBtn.className = 'btn btn-sm btn-primary';
+        pinSaveBtn.textContent = 'Save PIN';
+        pinSaveBtn.addEventListener('click', async () => {
+          const pin = pinInput.value.trim();
+          if (pin.length < 6) {
+            showSessionsMsg('', 'PIN must be at least 6 characters.');
+            return;
+          }
+          pinSaveBtn.disabled = true;
+          try {
+            const res = await apiFetch(`/api/admin/sessions/${encodeURIComponent(s.session_id)}/pin`, {
+              method: 'PUT',
+              body: JSON.stringify({ pin })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to update PIN.');
+            pinInput.value = '';
+            pinEditor.classList.add('hidden');
+            showSessionsMsg(`Updated PIN for ${s.session_id}.`, '');
+            await loadDashboard(false);
+          } catch (err) {
+            showSessionsMsg('', err.message);
+          } finally {
+            pinSaveBtn.disabled = false;
+          }
+        });
+        const pinCancelBtn = document.createElement('button');
+        pinCancelBtn.type = 'button';
+        pinCancelBtn.className = 'btn btn-sm';
+        pinCancelBtn.textContent = 'Cancel';
+        pinCancelBtn.addEventListener('click', () => {
+          pinInput.value = '';
+          pinEditor.classList.add('hidden');
+        });
+        pinEditor.append(pinInput, pinSaveBtn, pinCancelBtn);
+
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'btn btn-sm';
+        pinBtn.textContent = s.hasPin ? 'Reset PIN' : 'Set PIN';
+        pinBtn.addEventListener('click', () => {
+          pinEditor.classList.toggle('hidden');
+          if (!pinEditor.classList.contains('hidden')) pinInput.focus();
+        });
+
+        const loBtn = document.createElement('button');
+        loBtn.type = 'button';
+        loBtn.className = 'btn btn-sm';
+        loBtn.textContent = 'Logout';
+        loBtn.disabled = isLoggedOut;
+        loBtn.addEventListener('click', async () => {
+          loBtn.disabled = true;
+          try {
+            await apiFetch(`/api/admin/sessions/${encodeURIComponent(s.session_id)}/logout`, { method: 'POST' });
+            showSessionsMsg(`Logged out ${s.session_id}.`, '');
+            await loadDashboard();
+          } catch {
+            loBtn.disabled = false;
+          }
+        });
+
+        const delConfirm = document.createElement('div');
+        delConfirm.className = 'inline-editor hidden';
+        const delYes = document.createElement('button');
+        delYes.type = 'button';
+        delYes.className = 'btn btn-sm btn-danger';
+        delYes.textContent = 'Confirm delete';
+        const delNo = document.createElement('button');
+        delNo.type = 'button';
+        delNo.className = 'btn btn-sm';
+        delNo.textContent = 'Cancel';
+        delNo.addEventListener('click', () => delConfirm.classList.add('hidden'));
+        delYes.addEventListener('click', async () => {
+          delYes.disabled = true;
+          try {
+            await apiFetch(`/api/admin/sessions/${encodeURIComponent(s.session_id)}`, { method: 'DELETE' });
+            if (selectedSessionId === s.session_id) selectedSessionId = '__global__';
+            showSessionsMsg(`Deleted ${s.session_id}.`, '');
+            await loadDashboard();
+          } catch {
+            delYes.disabled = false;
+            showSessionsMsg('', 'Failed to delete session.');
+          }
+        });
+        delConfirm.append(delYes, delNo);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-sm btn-danger';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => delConfirm.classList.toggle('hidden'));
+
+        btnGroup.append(cfgBtn, pinBtn, loBtn, delBtn);
+        tdAct.append(btnGroup, pinEditor, delConfirm);
+        tr.append(tdId, tdPhone, tdStatus, tdPin, tdCfg, tdTime, tdAct);
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById('sessions-search').addEventListener('input', () => {
+      renderSessionsTable(knownSessions, lastRuntimeMap);
+    });
+
+    function renderLogs(cmdLogs, statusLogs) {
+      const cmdBody = document.getElementById('cmd-logs-body');
+      cmdBody.replaceChildren();
+      if (!cmdLogs.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.style.color = 'var(--ink-muted)';
+        td.textContent = 'No command logs yet.';
+        tr.appendChild(td);
+        cmdBody.appendChild(tr);
+      } else {
+        for (const l of cmdLogs) {
+          const tr = document.createElement('tr');
+          const c1 = document.createElement('td');
+          c1.className = 'mono';
+          c1.textContent = `.${l.command_name}`;
+          const c2 = document.createElement('td');
+          c2.className = 'mono';
+          c2.textContent = l.sender || '—';
+          const c3 = document.createElement('td');
+          c3.className = `state-text ${l.succeeded ? 'state-online' : 'state-offline'}`;
+          c3.textContent = l.succeeded ? 'OK' : 'Error';
+          const c4 = document.createElement('td');
+          c4.className = 'mono';
+          c4.style.color = 'var(--ink-muted)';
+          c4.textContent = l.executed_at ? new Date(l.executed_at).toLocaleTimeString() : '—';
+          tr.append(c1, c2, c3, c4);
+          cmdBody.appendChild(tr);
+        }
+      }
+
+      const stBody = document.getElementById('status-logs-body');
+      stBody.replaceChildren();
+      if (!statusLogs.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 3;
+        td.style.color = 'var(--ink-muted)';
+        td.textContent = 'No status replies recorded yet.';
+        tr.appendChild(td);
+        stBody.appendChild(tr);
+      } else {
+        for (const s of statusLogs) {
+          const tr = document.createElement('tr');
+          const c1 = document.createElement('td');
+          c1.textContent = s.sender_name || 'Unknown';
+          const c2 = document.createElement('td');
+          c2.style.color = 'var(--ink-secondary)';
+          c2.textContent = s.reply_text || '';
+          const c3 = document.createElement('td');
+          c3.className = 'mono';
+          c3.style.color = 'var(--ink-muted)';
+          c3.textContent = s.replied_at ? new Date(s.replied_at).toLocaleTimeString() : '—';
+          tr.append(c1, c2, c3);
+          stBody.appendChild(tr);
+        }
+      }
+    }
+
+    async function loadDashboard(reloadForm = true) {
+      const ovRes = await apiFetch('/api/admin/overview');
+      const ov = await ovRes.json();
+      knownSessions = ov.sessions || [];
+      knownCommands = ov.commands || [];
+      lastRuntimeMap = ov.runtime || {};
+      maxSessionsLimit = Number(ov.maxSessions ?? 100);
+      const totalSessions = Number(ov.totalSessions ?? knownSessions.length);
+
+      if (selectedSessionId === '__global__' && knownSessions.length > 0 && !sessionSelect.dataset.userPicked) {
+        selectedSessionId = knownSessions[0].session_id;
+      }
+
+      const connectedCount = Object.values(lastRuntimeMap).filter(Boolean).length;
+      document.getElementById('ov-connected').textContent = String(connectedCount);
+      document.getElementById('ov-capacity').textContent = `${totalSessions} / ${maxSessionsLimit}`;
+      document.getElementById('sb-capacity').textContent = `${totalSessions} / ${maxSessionsLimit} sessions`;
+      document.getElementById('ov-commands').textContent = String(knownCommands.length);
+      document.getElementById('ov-memory').textContent = `${ov.memoryMb ?? 0} MB`;
+      document.getElementById('ov-storage').textContent = ov.storageMode === 'mongodb' ? 'MongoDB' : 'Local';
+
+      if (ov.storageMode !== 'mongodb') {
+        storageWarnEl.textContent = `MongoDB is not connected (${ov.storageError || 'Local fallback store active'}). Set MONGODB_URI or MONGO_URL for persistent cloud storage.`;
+        storageWarnEl.classList.remove('hidden');
+      } else {
+        storageWarnEl.classList.add('hidden');
+      }
+
+      populateSessionSelect(knownSessions, lastRuntimeMap);
+      if (reloadForm) {
+        await loadSessionSettings(selectedSessionId);
+      }
+      renderCommandsTable(knownCommands);
+      renderSessionsTable(knownSessions, lastRuntimeMap);
+      renderLogs(ov.logs || [], ov.statusLogs || []);
+
+      authView.classList.add('hidden');
+      dashView.classList.remove('hidden');
+    }
+
+    document.getElementById('refresh-btn').addEventListener('click', () => {
+      loadDashboard().catch(() => {});
+    });
+
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('save-settings-btn');
+      const statusEl = document.getElementById('save-status');
+      btn.disabled = true;
+      statusEl.textContent = 'Saving...';
+
+      try {
+        const emojisRaw = document.getElementById('set-status-emojis').value
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean);
+
+        const payload = {
+          ...runtimeSettings,
+          sessionId: selectedSessionId,
+          BOT_NAME: document.getElementById('set-bot-name').value.trim() || 'Queen Lasii Mini',
+          PREFIX: document.getElementById('set-prefix').value.trim() || '.',
+          BOT_MODE: document.getElementById('set-mode').value,
+          OWNER_NUMBER: document.getElementById('set-owner').value.replace(/[^0-9]/g, ''),
+          AI_PROVIDER: document.getElementById('set-ai-provider').value,
+          STATUS_REPLY_COOLDOWN_MIN: Number(document.getElementById('set-cooldown').value) || 0,
+          STATUS_REACT_EMOJIS: emojisRaw.length ? emojisRaw : ['👑', '💛', '✨'],
+          STATUS_REPLY_MESSAGE: document.getElementById('set-status-msg').value,
+          ANTI_CALL_MESSAGE: document.getElementById('set-anticall-msg').value
+        };
+
+        const res = await apiFetch('/api/admin/settings', {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save');
+        runtimeSettings = { ...data.runtime };
+        sessionOverrides = { ...(data.overrides || {}) };
+        updateScopeUi();
+        statusEl.textContent = selectedSessionId === '__global__'
+          ? 'Global defaults saved.'
+          : `Saved to ${selectedSessionId}.`;
+        await loadDashboard(false);
+      } catch (err) {
+        statusEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    initAuth().catch(() => {});
+  </script>
+</body>
+</html>

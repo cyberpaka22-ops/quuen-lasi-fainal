@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Queen Lasii Mini — WhatsApp Multi-Bot Studio</title>
+  <meta name="description" content="Create up to 100 isolated WhatsApp bots on Queen Lasii Mini with private PIN access, per-session settings, command controls, and status auto reply." />
+  <link rel="icon" href="/assets/qlm-logo-mark.jpg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body>
+  <!-- Public Portal View -->
+  <div id="public-view" class="page-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="brand-link">
+          <span class="logo-mark">
+            <img src="/assets/qlm-logo-mark.jpg" alt="Queen Lasii Mini logo" referrerpolicy="no-referrer" />
+          </span>
+          <span class="brand-wordmark" id="brand-name">Queen Lasii Mini</span>
+        </a>
+
+        <nav class="topnav-links" aria-label="Primary">
+          <a href="#overview" class="topnav-link active" data-i18n="navOverview">Overview</a>
+          <a href="#features" class="topnav-link" data-i18n="navFeatures">Features</a>
+          <a href="/my-bot" class="topnav-link" id="nav-mybot-link" data-i18n="navMyBot">My Bot</a>
+        </nav>
+
+        <div class="topnav-action">
+          <button type="button" class="btn btn-sm" id="lang-btn">සිංහල</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="overview">
+      <div id="license-lock-banner" class="alert alert-error hidden" style="margin-top: 0; margin-bottom: 20px;"></div>
+      <section class="hero-split">
+        <div class="hero-left">
+          <div>
+            <p class="eyebrow" data-i18n="eyebrow">Up to 100 isolated WhatsApp bots</p>
+            <h1 class="hero-title" data-i18n="heroTitle">Your own WhatsApp bot, cleanly isolated.</h1>
+            <p class="hero-lead" data-i18n="heroLead">
+              Pair a personal WhatsApp number with a private PIN. Customize your bot name, prefix, status auto reply, AI provider, and commands independently from every other user.
+            </p>
+          </div>
+
+          <div class="steps-inline">
+            <div>
+              <div class="step-num">01</div>
+              <div class="step-label" data-i18n="s1Title">Register &amp; lock</div>
+              <div class="step-sub" data-i18n="s1Sub">Number and personal PIN</div>
+            </div>
+            <div>
+              <div class="step-num">02</div>
+              <div class="step-label" data-i18n="s2Title">Pair via code</div>
+              <div class="step-sub" data-i18n="s2Sub">Link inside WhatsApp</div>
+            </div>
+            <div>
+              <div class="step-num">03</div>
+              <div class="step-label" data-i18n="s3Title">Manage privately</div>
+              <div class="step-sub" data-i18n="s3Sub">Your settings, your logs</div>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <img src="/assets/qlm-studio-hero.jpg" alt="Minimal architectural layers representing isolated WhatsApp bot workspaces" referrerpolicy="no-referrer" />
+          </div>
+        </div>
+
+        <aside class="auth-card" aria-label="Create or sign in to your bot">
+          <div class="segmented" role="tablist">
+            <button type="button" class="seg-btn active" id="auth-tab-pair" role="tab" aria-selected="true" data-i18n="tabPair">Create bot</button>
+            <button type="button" class="seg-btn" id="auth-tab-login" role="tab" aria-selected="false" data-i18n="tabLogin">Sign in</button>
+          </div>
+
+          <!-- Create / Pair Panel -->
+          <div id="pair-panel">
+            <h2 class="card-heading" data-i18n="pairCardTitle">Pair a new bot</h2>
+            <p class="card-sub" data-i18n="pairCardSub">Enter your WhatsApp number with country code and pick a private PIN to protect your settings.</p>
+
+            <form id="pair-form">
+              <div class="field">
+                <label for="phone-input" class="field-label" data-i18n="phoneLabel">WhatsApp number</label>
+                <input
+                  id="phone-input"
+                  class="input mono"
+                  type="tel"
+                  inputmode="numeric"
+                  autocomplete="tel"
+                  placeholder="94771234567"
+                  required
+                />
+                <p class="hint" data-i18n="phoneHint">Digits only with country code, e.g. 94771234567</p>
+              </div>
+
+              <div class="field">
+                <label for="pair-pin-input" class="field-label" data-i18n="pinLabel">Personal PIN</label>
+                <input
+                  id="pair-pin-input"
+                  class="input mono"
+                  type="password"
+                  minlength="6"
+                  maxlength="64"
+                  autocomplete="new-password"
+                  placeholder="At least 6 characters"
+                  required
+                />
+              </div>
+
+              <button type="button" class="opt-disclosure" id="opt-toggle-btn" aria-expanded="false" data-i18n="optToggle">
+                + Customize bot name, prefix &amp; mode
+              </button>
+
+              <div class="opt-grid hidden" id="opt-fields">
+                <div>
+                  <label for="pair-botname" class="field-label" data-i18n="botNameOpt">Bot name</label>
+                  <input id="pair-botname" class="input" type="text" maxlength="40" placeholder="Queen Lasii Mini" />
+                </div>
+                <div>
+                  <label for="pair-prefix" class="field-label" data-i18n="prefixOpt">Prefix</label>
+                  <input id="pair-prefix" class="input mono" type="text" maxlength="3" placeholder="." />
+                </div>
+                <div>
+                  <label for="pair-mode" class="field-label" data-i18n="modeOpt">Mode</label>
+                  <select id="pair-mode" class="select">
+                    <option value="public">Public</option>
+                    <option value="private">Private</option>
+                    <option value="groups">Groups</option>
+                    <option value="inbox">Inbox</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" id="pair-submit" class="btn btn-primary btn-lg" style="width: 100%;" data-i18n="generateBtn">
+                Create bot &amp; get code
+              </button>
+            </form>
+
+            <div id="pair-error" class="alert alert-error hidden"></div>
+
+            <div id="pair-result" class="pair-code-panel hidden">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--ink-secondary);" data-i18n="codeReady">Pairing code</span>
+                <button type="button" id="copy-btn" class="btn btn-sm" data-i18n="copyBtn">Copy</button>
+              </div>
+              <div class="pair-code-value" id="pair-code">---- ----</div>
+              <ol class="pair-steps">
+                <li data-i18n="step1">Open WhatsApp and navigate to Linked Devices.</li>
+                <li data-i18n="step2">Tap Link a Device, then choose phone number instead.</li>
+                <li data-i18n="step3">Type the 8-character code within 60 seconds.</li>
+              </ol>
+              <button type="button" id="open-dash-after-pair" class="btn btn-primary" style="width: 100%;" data-i18n="openDashBtn">
+                Open my bot dashboard
+              </button>
+            </div>
+          </div>
+
+          <!-- Sign In Panel -->
+          <div id="login-panel" class="hidden">
+            <h2 class="card-heading" data-i18n="loginCardTitle">Sign in to your bot</h2>
+            <p class="card-sub" data-i18n="loginCardSub">Access your private session settings, command switches, and activity history.</p>
+
+            <form id="login-form">
+              <div class="field">
+                <label for="login-phone" class="field-label" data-i18n="phoneLabel">WhatsApp number</label>
+                <input
+                  id="login-phone"
+                  class="input mono"
+                  type="tel"
+                  inputmode="numeric"
+                  autocomplete="tel"
+                  placeholder="94771234567"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="login-pin" class="field-label" data-i18n="loginPinLabel">Personal PIN</label>
+                <input
+                  id="login-pin"
+                  class="input mono"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Enter your PIN"
+                  required
+                />
+              </div>
+
+              <button type="submit" id="login-submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 4px;" data-i18n="loginBtn">
+                Sign in
+              </button>
+            </form>
+
+            <div id="login-error" class="alert alert-error hidden"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Full-width Metric Strip below Hero Split -->
+      <section class="metric-strip" aria-label="Live platform capacity">
+        <div>
+          <div class="metric-item-label" data-i18n="mActive">Active bots</div>
+          <div class="metric-item-value" id="stat-sessions">0 / 0</div>
+        </div>
+        <div>
+          <div class="metric-item-label" data-i18n="mCap">Capacity</div>
+          <div class="metric-item-value" id="cap-summary">0 / 100</div>
+          <div class="cap-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cap-bar-wrap">
+            <div class="cap-bar-fill" id="cap-fill"></div>
+          </div>
+        </div>
+        <div>
+          <div class="metric-item-label" data-i18n="mRam">Memory usage</div>
+          <div class="metric-item-value" id="stat-ram">-- MB</div>
+        </div>
+        <div>
+          <div class="metric-item-label" data-i18n="mReply">Status auto reply</div>
+          <div class="metric-item-value" id="stat-reply">Off</div>
+        </div>
+        <div>
+          <div class="metric-item-label" data-i18n="mStorage">Storage</div>
+          <div class="metric-item-value" id="stat-storage">Local</div>
+        </div>
+      </section>
+
+      <!-- Quiet 3-column feature ledger -->
+      <section class="feature-ledger" id="features">
+        <div>
+          <h3 class="feature-title" data-i18n="f1Title">01. Isolated per-user sessions</h3>
+          <p class="feature-desc" data-i18n="f1Desc">Every paired number receives its own saved preferences, owner number, and hashed PIN. Changing one bot never affects another.</p>
+        </div>
+        <div>
+          <h3 class="feature-title" data-i18n="f2Title">02. Per-bot command toggles</h3>
+          <p class="feature-desc" data-i18n="f2Desc">Enable or disable individual commands out of 106 built-in tools strictly for your own WhatsApp session in a searchable table.</p>
+        </div>
+        <div>
+          <h3 class="feature-title" data-i18n="f3Title">03. Status replies &amp; AI control</h3>
+          <p class="feature-desc" data-i18n="f3Desc">Configure cooldowns, reaction emojis, anti-call responses, and your preferred AI provider directly from your personal workspace.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span id="footer-bot">Queen Lasii Mini</span>
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <span class="mono" id="footer-prefix">Prefix .</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Authenticated Sidebar Workspace -->
+  <div id="user-dashboard" class="workspace hidden">
+    <aside class="sidebar">
+      <div>
+        <a href="/" class="sidebar-brand">
+          <span class="logo-mark">
+            <img src="/assets/qlm-logo-mark.jpg" alt="Queen Lasii Mini logo" referrerpolicy="no-referrer" />
+          </span>
+          <span class="brand-wordmark">Queen Lasii Mini</span>
+        </a>
+
+        <div class="sidebar-meta">
+          <div class="sidebar-bot-name" id="ud-bot-title">My Bot</div>
+          <div class="sidebar-sub" id="ud-session-meta">--</div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Bot workspace">
+          <button type="button" class="nav-item active" data-utab="settings" data-i18n="utabSettings">Settings</button>
+          <button type="button" class="nav-item" data-utab="commands" data-i18n="utabCommands">Commands</button>
+          <button type="button" class="nav-item" data-utab="logs" data-i18n="utabLogs">Activity logs</button>
+          <button type="button" class="nav-item" data-utab="security" data-i18n="utabSecurity">Security</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="nav-item" id="ud-repair-btn" data-i18n="repairBtn">New pair code</button>
+        <button type="button" class="nav-item" id="ud-logout-wa-btn" data-i18n="logoutWaBtn">Logout WhatsApp</button>
+        <button type="button" class="nav-item" id="nav-signout-btn" data-i18n="signOutBtn">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="ws-topbar">
+        <div class="breadcrumb">
+          <span data-i18n="bcMyBot">My Bot</span>
+          <span aria-hidden="true">/</span>
+          <strong id="ud-breadcrumb-page">Settings</strong>
+          <span aria-hidden="true">·</span>
+          <span id="ud-status-text" class="state-text state-muted">Offline</span>
+        </div>
+        <div class="ws-topbar-actions">
+          <button type="button" class="btn btn-sm" id="ud-lang-btn">සිංහල</button>
+          <button type="button" class="btn btn-sm" id="ud-refresh-btn" data-i18n="refreshBtn">Refresh</button>
+        </div>
+      </header>
+
+      <main class="ws-content">
+        <!-- Inline Re-Pair Panel -->
+        <div id="ud-repair-box" class="pair-code-panel hidden" style="margin-top: 0; margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 13px; font-weight: 600;" data-i18n="codeReady">Pairing code</span>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-sm" id="ud-repair-copy" data-i18n="copyBtn">Copy</button>
+              <button type="button" class="btn btn-sm" id="ud-repair-close" data-i18n="closeBtn">Close</button>
+            </div>
+          </div>
+          <div class="pair-code-value" id="ud-repair-code">---- ----</div>
+        </div>
+
+        <div id="ud-alert-error" class="alert alert-error hidden" style="margin-top: 0; margin-bottom: 16px;"></div>
+        <div id="ud-alert-ok" class="alert alert-ok hidden" style="margin-top: 0; margin-bottom: 16px;"></div>
+
+        <!-- Settings Tab -->
+        <section id="utab-settings" class="surface-panel">
+          <form id="ud-settings-form">
+            <div class="form-section">
+              <h2 class="section-title" data-i18n="secIdentity">Bot identity</h2>
+              <p class="section-desc" id="ud-overrides-text">Changes apply strictly to your own session.</p>
+              <div class="grid-3">
+                <div>
+                  <label class="field-label" for="u-bot-name">Bot name</label>
+                  <input id="u-bot-name" class="input" type="text" maxlength="40" />
+                </div>
+                <div>
+                  <label class="field-label" for="u-prefix">Command prefix</label>
+                  <input id="u-prefix" class="input mono" type="text" maxlength="3" />
+                </div>
+                <div>
+                  <label class="field-label" for="u-mode">Access mode</label>
+                  <select id="u-mode" class="select">
+                    <option value="public">Public (everyone)</option>
+                    <option value="private">Private (owner only)</option>
+                    <option value="groups">Groups only</option>
+                    <option value="inbox">Inbox only</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2 class="section-title" data-i18n="secOwnerAi">Owner &amp; AI provider</h2>
+              <p class="section-desc">Set your owner number and preferred model fallback order.</p>
+              <div class="grid-3">
+                <div>
+                  <label class="field-label" for="u-owner">Owner number</label>
+                  <input id="u-owner" class="input mono" type="text" maxlength="16" placeholder="94771234567" />
+                </div>
+                <div>
+                  <label class="field-label" for="u-ai-provider">AI provider</label>
+                  <select id="u-ai-provider" class="select">
+                    <option value="auto">Auto (best available)</option>
+                    <option value="gemini">Gemini</option>
+                    <option value="claude">Claude</option>
+                    <option value="llama">Llama</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="u-cooldown">Status cooldown (minutes)</label>
+                  <input id="u-cooldown" class="input mono" type="number" min="0" max="1440" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2 class="section-title" data-i18n="secReplies">Status replies &amp; anti-call</h2>
+              <p class="section-desc">Personalize automatic status reactions and rejection notices.</p>
+              <div class="field">
+                <label class="field-label" for="u-status-emojis">Status reaction emojis (comma separated)</label>
+                <input id="u-status-emojis" class="input" type="text" placeholder="👑, 💛, ✨" />
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="u-status-msg">Status auto reply ({name}, {bot})</label>
+                  <textarea id="u-status-msg" class="textarea" maxlength="400"></textarea>
+                </div>
+                <div>
+                  <label class="field-label" for="u-anticall-msg">Anti-call reject message</label>
+                  <textarea id="u-anticall-msg" class="textarea" maxlength="400"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2 class="section-title" data-i18n="secSwitches">Automation switches</h2>
+              <p class="section-desc">Toggle individual behaviors on or off for this bot.</p>
+              <div class="toggle-list" id="u-toggles-container"></div>
+            </div>
+
+            <div id="u-reset-confirm" class="inline-confirm hidden">
+              <span data-i18n="resetConfirmMsg">Reset all settings back to defaults while keeping your owner number?</span>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-sm" id="u-reset-cancel" data-i18n="cancelBtn">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary" id="u-reset-yes" data-i18n="confirmResetBtn">Reset</button>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button type="button" id="u-reset-btn" class="btn" data-i18n="resetBtn">Reset defaults</button>
+              <button type="submit" id="u-save-btn" class="btn btn-primary" data-i18n="saveBtn">Save changes</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Commands Tab -->
+        <section id="utab-commands" class="hidden">
+          <div class="toolbar">
+            <input id="u-cmd-search" class="input search-box" type="search" placeholder="Search commands..." />
+            <span class="hint mono" id="u-cmd-count" style="margin: 0;">0 commands</span>
+          </div>
+          <div class="table-surface">
+            <table>
+              <thead>
+                <tr>
+                  <th>Command</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Availability</th>
+                  <th style="text-align: right;">Enabled</th>
+                </tr>
+              </thead>
+              <tbody id="u-cmd-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Logs Tab -->
+        <section id="utab-logs" class="hidden">
+          <div class="grid-2">
+            <div>
+              <h2 class="section-title" style="margin-bottom: 10px;" data-i18n="recentCmdsTitle">Recent commands</h2>
+              <div class="table-surface">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Command</th>
+                      <th>Sender</th>
+                      <th>Result</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="u-cmd-logs-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h2 class="section-title" style="margin-bottom: 10px;" data-i18n="recentStatusTitle">Status auto replies</h2>
+              <div class="table-surface">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Contact</th>
+                      <th>Reply</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="u-status-logs-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Security Tab -->
+        <section id="utab-security" class="surface-panel">
+          <div class="form-section">
+            <h2 class="section-title" data-i18n="changePinTitle">Change personal PIN</h2>
+            <p class="section-desc" data-i18n="changePinSub">Keep your PIN private so only you can sign in and edit this session.</p>
+            <form id="u-pin-form" style="max-width: 380px;">
+              <div class="field">
+                <label class="field-label" for="u-current-pin" data-i18n="currentPinLabel">Current PIN</label>
+                <input id="u-current-pin" class="input mono" type="password" autocomplete="current-password" required />
+              </div>
+              <div class="field">
+                <label class="field-label" for="u-new-pin" data-i18n="newPinLabel">New PIN (6–64 characters)</label>
+                <input id="u-new-pin" class="input mono" type="password" minlength="6" maxlength="64" autocomplete="new-password" required />
+              </div>
+              <button type="submit" id="u-pin-save-btn" class="btn btn-primary" data-i18n="updatePinBtn">Update PIN</button>
+            </form>
+          </div>
+
+          <div class="form-section">
+            <h2 class="section-title" style="color: var(--danger);" data-i18n="dangerZoneTitle">Delete bot</h2>
+            <p class="section-desc" data-i18n="dangerZoneDesc">Permanently remove this WhatsApp session and erase all of its saved settings.</p>
+            <button type="button" class="btn btn-danger" id="ud-delete-btn" data-i18n="deleteBotBtn">Delete bot</button>
+            <div id="ud-delete-confirm" class="inline-confirm inline-confirm-danger hidden" style="margin-top: 14px; margin-bottom: 0;">
+              <span data-i18n="deleteConfirmMsg">This action cannot be undone. Delete your bot session permanently?</span>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-sm" id="ud-delete-cancel" data-i18n="cancelBtn">Cancel</button>
+                <button type="button" class="btn btn-sm btn-danger" id="ud-delete-yes" data-i18n="confirmDeleteBtn">Delete permanently</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    const I18N = {
+      en: {
+        navOverview: 'Overview',
+        navFeatures: 'Features',
+        navMyBot: 'My Bot',
+        eyebrow: 'Up to 100 isolated WhatsApp bots',
+        heroTitle: 'Your own WhatsApp bot, cleanly isolated.',
+        heroLead: 'Pair a personal WhatsApp number with a private PIN. Customize your bot name, prefix, status auto reply, AI provider, and commands independently from every other user.',
+        s1Title: 'Register & lock',
+        s1Sub: 'Number and personal PIN',
+        s2Title: 'Pair via code',
+        s2Sub: 'Link inside WhatsApp',
+        s3Title: 'Manage privately',
+        s3Sub: 'Your settings, your logs',
+        tabPair: 'Create bot',
+        tabLogin: 'Sign in',
+        pairCardTitle: 'Pair a new bot',
+        pairCardSub: 'Enter your WhatsApp number with country code and pick a private PIN to protect your settings.',
+        phoneLabel: 'WhatsApp number',
+        phoneHint: 'Digits only with country code, e.g. 94771234567',
+        pinLabel: 'Personal PIN',
+        optToggle: '+ Customize bot name, prefix & mode',
+        optToggleHide: '− Hide optional settings',
+        botNameOpt: 'Bot name',
+        prefixOpt: 'Prefix',
+        modeOpt: 'Mode',
+        generateBtn: 'Create bot & get code',
+        generating: 'Connecting...',
+        codeReady: 'Pairing code',
+        copyBtn: 'Copy',
+        copied: 'Copied',
+        closeBtn: 'Close',
+        step1: 'Open WhatsApp and navigate to Linked Devices.',
+        step2: 'Tap Link a Device, then choose phone number instead.',
+        step3: 'Type the 8-character code within 60 seconds.',
+        openDashBtn: 'Open my bot dashboard',
+        loginCardTitle: 'Sign in to your bot',
+        loginCardSub: 'Access your private session settings, command switches, and activity history.',
+        loginPinLabel: 'Personal PIN',
+        loginBtn: 'Sign in',
+        loggingIn: 'Signing in...',
+        mActive: 'Active bots',
+        mCap: 'Capacity',
+        mRam: 'Memory usage',
+        mReply: 'Status auto reply',
+        mStorage: 'Storage',
+        f1Title: '01. Isolated per-user sessions',
+        f1Desc: 'Every paired number receives its own saved preferences, owner number, and hashed PIN. Changing one bot never affects another.',
+        f2Title: '02. Per-bot command toggles',
+        f2Desc: 'Enable or disable individual commands out of 106 built-in tools strictly for your own WhatsApp session in a searchable table.',
+        f3Title: '03. Status replies & AI control',
+        f3Desc: 'Configure cooldowns, reaction emojis, anti-call responses, and your preferred AI provider directly from your personal workspace.',
+        bcMyBot: 'My Bot',
+        utabSettings: 'Settings',
+        utabCommands: 'Commands',
+        utabLogs: 'Activity logs',
+        utabSecurity: 'Security',
+        repairBtn: 'New pair code',
+        logoutWaBtn: 'Logout WhatsApp',
+        signOutBtn: 'Sign out',
+        refreshBtn: 'Refresh',
+        secIdentity: 'Bot identity',
+        secOwnerAi: 'Owner & AI provider',
+        secReplies: 'Status replies & anti-call',
+        secSwitches: 'Automation switches',
+        resetConfirmMsg: 'Reset all settings back to defaults while keeping your owner number?',
+        cancelBtn: 'Cancel',
+        confirmResetBtn: 'Reset',
+        resetBtn: 'Reset defaults',
+        saveBtn: 'Save changes',
+        recentCmdsTitle: 'Recent commands',
+        recentStatusTitle: 'Status auto replies',
+        changePinTitle: 'Change personal PIN',
+        changePinSub: 'Keep your PIN private so only you can sign in and edit this session.',
+        currentPinLabel: 'Current PIN',
+        newPinLabel: 'New PIN (6–64 characters)',
+        updatePinBtn: 'Update PIN',
+        dangerZoneTitle: 'Delete bot',
+        dangerZoneDesc: 'Permanently remove this WhatsApp session and erase all of its saved settings.',
+        deleteBotBtn: 'Delete bot',
+        deleteConfirmMsg: 'This action cannot be undone. Delete your bot session permanently?',
+        confirmDeleteBtn: 'Delete permanently',
+        langSwitch: 'සිංහල'
+      },
+      si: {
+        navOverview: 'මුල් පිටුව',
+        navFeatures: 'විශේෂාංග',
+        navMyBot: 'මගේ බොට්',
+        eyebrow: 'වෙන වෙනම බොට්ලා 100ක් දක්වා',
+        heroTitle: 'ඔබේම WhatsApp බොට්, වෙනම ආරක්ෂිතව.',
+        heroLead: 'පුද්ගලික PIN එකකින් ඔබේ අංකය සම්බන්ධ කර, අනෙක් අයට බලපෑමක් නැතිව bot name, prefix, status auto reply, AI සහ commands වෙන වෙනම සකස් කරගන්න.',
+        s1Title: 'අංකය සහ PIN',
+        s1Sub: 'පුද්ගලික ආරක්ෂාව',
+        s2Title: 'Code මඟින් Pair',
+        s2Sub: 'WhatsApp හරහා සම්බන්ධ වන්න',
+        s3Title: 'වෙනම පාලනය',
+        s3Sub: 'ඔබේ settings සහ logs',
+        tabPair: 'අලුත් බොට්',
+        tabLogin: 'Sign in',
+        pairCardTitle: 'අලුත් බොට් Pair කරන්න',
+        pairCardSub: 'රටේ කේතය සමඟ WhatsApp අංකය සහ ඔබේ settings ආරක්ෂා කිරීමට PIN එකක් ලබාදෙන්න.',
+        phoneLabel: 'WhatsApp අංකය',
+        phoneHint: '+ හෝ හිස්තැන් නැතිව (උදා: 94771234567)',
+        pinLabel: 'පුද්ගලික PIN',
+        optToggle: '+ Bot name, prefix සහ mode වෙනස් කරන්න',
+        optToggleHide: '− අමතර settings සඟවන්න',
+        botNameOpt: 'Bot name',
+        prefixOpt: 'Prefix',
+        modeOpt: 'Mode',
+        generateBtn: 'බොට් සාදා Code ලබාගන්න',
+        generating: 'සම්බන්ධ වෙමින්...',
+        codeReady: 'Pairing code',
+        copyBtn: 'Copy',
+        copied: 'Copy විය',
+        closeBtn: 'වසන්න',
+        step1: 'WhatsApp > Linked Devices විවෘත කරන්න.',
+        step2: 'Link a Device ඔබා phone number ක්‍රමය තෝරන්න.',
+        step3: 'තත්පර 60ක් ඇතුළත ඉහත අකුරු/ඉලක්කම් 8 කේතය ඇතුළත් කරන්න.',
+        openDashBtn: 'මගේ බොට් Dashboard විවෘත කරන්න',
+        loginCardTitle: 'මගේ බොට් වෙත පිවිසෙන්න',
+        loginCardSub: 'ඔබේ settings, command toggles සහ logs බැලීමට අංකය සහ PIN ඇතුළත් කරන්න.',
+        loginPinLabel: 'පුද්ගලික PIN',
+        loginBtn: 'Sign in',
+        loggingIn: 'පරීක්ෂා කරමින්...',
+        mActive: 'සක්‍රීය බොට්ලා',
+        mCap: 'ධාරිතාව',
+        mRam: 'RAM භාවිතය',
+        mReply: 'Status auto reply',
+        mStorage: 'Database',
+        f1Title: '01. වෙනම user sessions',
+        f1Desc: 'සෑම පරිශීලකයෙකුටම තමන්ගේම settings, owner number සහ hashed PIN එකක් ලැබේ.',
+        f2Title: '02. වෙනම command toggles',
+        f2Desc: 'commands 106න් ඔබට අවශ්‍ය දේවල් පමණක් ඔබේ බොට් එකට ON/OFF කරගන්න.',
+        f3Title: '03. Status replies සහ AI',
+        f3Desc: 'Status reaction, cooldown, anti-call සහ AI provider ඔබට කැමති ලෙස වෙනස් කරන්න.',
+        bcMyBot: 'මගේ බොට්',
+        utabSettings: 'Settings',
+        utabCommands: 'Commands',
+        utabLogs: 'Activity logs',
+        utabSecurity: 'ආරක්ෂාව',
+        repairBtn: 'අලුත් pair code',
+        logoutWaBtn: 'Logout WhatsApp',
+        signOutBtn: 'ඉවත් වන්න',
+        refreshBtn: 'Refresh',
+        secIdentity: 'Bot අනන්‍යතාවය',
+        secOwnerAi: 'Owner සහ AI',
+        secReplies: 'Status replies සහ anti-call',
+        secSwitches: 'ස්වයංක්‍රීය සැකසුම්',
+        resetConfirmMsg: 'ඔබේ settings මුල් තත්ත්වයට පත් කිරීමටද (owner number ඉතිරිව)?',
+        cancelBtn: 'අවලංගු කරන්න',
+        confirmResetBtn: 'Reset කරන්න',
+        resetBtn: 'Reset defaults',
+        saveBtn: 'Save කරන්න',
+        recentCmdsTitle: 'මෑත commands',
+        recentStatusTitle: 'Status auto replies',
+        changePinTitle: 'පුද්ගලික PIN වෙනස් කරන්න',
+        changePinSub: 'ඔබේ බොට් session එක ආරක්ෂා කිරීමට PIN එක රහසිගතව තබාගන්න.',
+        currentPinLabel: 'වත්මන් PIN',
+        newPinLabel: 'නව PIN (අකුරු 6–64)',
+        updatePinBtn: 'PIN යාවත්කාලීන කරන්න',
+        dangerZoneTitle: 'බොට් මකන්න',
+        dangerZoneDesc: 'ඔබේ WhatsApp session එක සහ සියලු settings ස්ථිරවම මකා දමන්න.',
+        deleteBotBtn: 'බොට් මකන්න',
+        deleteConfirmMsg: 'මෙය ආපසු හැරවිය නොහැක. ඔබේ බොට් session එක ස්ථිරවම මකන්නද?',
+        confirmDeleteBtn: 'ස්ථිරවම මකන්න',
+        langSwitch: 'English'
+      }
+    };
+
+    const TOGGLE_DEFS = [
+      ['AUTO_READ_STATUS', 'Auto read status', 'Mark incoming WhatsApp statuses as read'],
+      ['AUTO_REACT_STATUS', 'Auto react status', 'React automatically to contacts statuses'],
+      ['AUTO_REPLY_STATUS', 'Status auto reply', 'Send a DM reply after viewing a status'],
+      ['AUTO_READ_MESSAGES', 'Auto read messages', 'Send read receipts on incoming chats'],
+      ['AUTO_REACT', 'Auto react messages', 'React to incoming private and group messages'],
+      ['AUTO_TYPING', 'Auto typing', 'Show typing indicator before replies'],
+      ['AUTO_RECORDING', 'Auto recording', 'Show recording indicator on audio replies'],
+      ['ANTI_CALL', 'Anti-call reject', 'Automatically reject incoming calls'],
+      ['ANTI_DELETE', 'Anti-delete recovery', 'Forward deleted messages to owner chat'],
+      ['WELCOME_ENABLED', 'Group welcome', 'Send welcome and goodbye group notices'],
+      ['AI_ENABLED', 'Nexa AI assistant', 'Enable AI chat and commands for this bot'],
+      ['AI_PREFIXLESS_WAKE', 'Prefixless "Nexa" wake', 'Respond when messages start with Nexa'],
+      ['AI_VOICE_WAKE', 'Voice note wake', 'Respond to voice notes calling Nexa']
+    ];
+
+    const PAGE_LABELS = {
+      settings: 'Settings',
+      commands: 'Commands',
+      logs: 'Activity logs',
+      security: 'Security'
+    };
+
+    let lang = 'en';
+    // Strictly keep bearer token in JS memory only (never localStorage/sessionStorage)
+    let userToken = '';
+    let lastRawCode = '';
+    let lastRepairCode = '';
+    let userSettingsDraft = {};
+    let userCommands = [];
+
+    const publicView = document.getElementById('public-view');
+    const dashView = document.getElementById('user-dashboard');
+    const alertErr = document.getElementById('ud-alert-error');
+    const alertOk = document.getElementById('ud-alert-ok');
+
+    function applyLang() {
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const optBtn = document.getElementById('opt-toggle-btn');
+      const expanded = optBtn.getAttribute('aria-expanded') === 'true';
+      optBtn.textContent = expanded ? dict.optToggleHide : dict.optToggle;
+      document.getElementById('lang-btn').textContent = dict.langSwitch;
+      document.getElementById('ud-lang-btn').textContent = dict.langSwitch;
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'si' : 'en';
+      applyLang();
+    }
+
+    document.getElementById('lang-btn').addEventListener('click', toggleLang);
+    document.getElementById('ud-lang-btn').addEventListener('click', toggleLang);
+
+    document.getElementById('opt-toggle-btn').addEventListener('click', () => {
+      const btn = document.getElementById('opt-toggle-btn');
+      const panel = document.getElementById('opt-fields');
+      const next = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(next));
+      panel.classList.toggle('hidden', !next);
+      btn.textContent = next ? I18N[lang].optToggleHide : I18N[lang].optToggle;
+    });
+
+    function showDashError(msg) {
+      alertOk.classList.add('hidden');
+      alertErr.textContent = msg;
+      alertErr.classList.remove('hidden');
+    }
+
+    function showDashOk(msg) {
+      alertErr.classList.add('hidden');
+      alertOk.textContent = msg;
+      alertOk.classList.remove('hidden');
+    }
+
+    function clearDashAlerts() {
+      alertErr.classList.add('hidden');
+      alertOk.classList.add('hidden');
+    }
+
+    function setAuthTab(which) {
+      const isPair = which === 'pair';
+      document.getElementById('auth-tab-pair').classList.toggle('active', isPair);
+      document.getElementById('auth-tab-pair').setAttribute('aria-selected', String(isPair));
+      document.getElementById('auth-tab-login').classList.toggle('active', !isPair);
+      document.getElementById('auth-tab-login').setAttribute('aria-selected', String(!isPair));
+      document.getElementById('pair-panel').classList.toggle('hidden', !isPair);
+      document.getElementById('login-panel').classList.toggle('hidden', isPair);
+    }
+
+    document.getElementById('auth-tab-pair').addEventListener('click', () => setAuthTab('pair'));
+    document.getElementById('auth-tab-login').addEventListener('click', () => setAuthTab('login'));
+    document.getElementById('nav-mybot-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      setAuthTab('login');
+      document.getElementById('login-phone').focus();
+    });
+
+    if (['/my-bot', '/bot', '/dashboard'].includes(window.location.pathname)) {
+      setAuthTab('login');
+    }
+
+    function switchUserTab(target) {
+      document.querySelectorAll('.nav-item[data-utab]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-utab') === target);
+      });
+      ['settings', 'commands', 'logs', 'security'].forEach((t) => {
+        document.getElementById(`utab-${t}`).classList.toggle('hidden', t !== target);
+      });
+      document.getElementById('ud-breadcrumb-page').textContent = PAGE_LABELS[target] || 'Settings';
+    }
+
+    document.querySelectorAll('.nav-item[data-utab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchUserTab(btn.getAttribute('data-utab')));
+    });
+
+    function signOut() {
+      userToken = '';
+      userSettingsDraft = {};
+      userCommands = [];
+      lastRawCode = '';
+      lastRepairCode = '';
+      clearDashAlerts();
+      document.getElementById('ud-repair-box').classList.add('hidden');
+      document.getElementById('ud-delete-confirm').classList.add('hidden');
+      document.getElementById('u-reset-confirm').classList.add('hidden');
+      dashView.classList.add('hidden');
+      publicView.classList.remove('hidden');
+      refreshStatus();
+    }
+
+    document.getElementById('nav-signout-btn').addEventListener('click', signOut);
+
+    async function userFetch(url, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (userToken) headers.Authorization = `Bearer ${userToken}`;
+      if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401 && url !== '/api/user/pin') {
+        signOut();
+        throw new Error('Session expired. Please sign in again.');
+      }
+      return res;
+    }
+
+    async function refreshStatus() {
+      const lockBanner = document.getElementById('license-lock-banner');
+      try {
+        const res = await fetch('/api/status', { cache: 'no-store' });
+        if (res.status === 403) {
+          const lockData = await res.json().catch(() => ({}));
+          if (lockBanner) {
+            lockBanner.textContent = lockData.error || 'Base locked: configure a valid GitHub Raw JSON license URL.';
+            lockBanner.classList.remove('hidden');
+          }
+          document.getElementById('pair-submit').disabled = true;
+          document.getElementById('login-submit').disabled = true;
+          return;
+        }
+        if (!res.ok) return;
+        if (lockBanner) lockBanner.classList.add('hidden');
+        document.getElementById('pair-submit').disabled = false;
+        document.getElementById('login-submit').disabled = false;
+        const data = await res.json();
+        const total = Number(data.totalSessions ?? 0);
+        const max = Math.max(1, Number(data.maxSessions ?? 100));
+        const active = Number(data.activeConnections ?? 0);
+        const ratio = Math.min(1, Math.max(0, total / max));
+
+        document.getElementById('brand-name').textContent = data.botName || 'Queen Lasii Mini';
+        document.getElementById('footer-bot').textContent = data.botName || 'Queen Lasii Mini';
+        document.getElementById('footer-prefix').textContent = `Prefix ${data.prefix || '.'} · ${data.commandCount || 0} commands`;
+        document.getElementById('stat-sessions').textContent = `${active} / ${total}`;
+        document.getElementById('cap-summary').textContent = `${total} / ${max}`;
+        document.getElementById('cap-fill').style.transform = `scaleX(${ratio})`;
+        document.getElementById('cap-bar-wrap').setAttribute('aria-valuemax', String(max));
+        document.getElementById('cap-bar-wrap').setAttribute('aria-valuenow', String(total));
+        document.getElementById('stat-ram').textContent = `${data.memoryMb ?? '--'} MB`;
+        document.getElementById('stat-reply').textContent = data.autoReplyStatus ? 'On' : 'Off';
+        document.getElementById('stat-storage').textContent = data.storageMode === 'mongodb' ? 'MongoDB' : 'Local';
+      } catch {
+        // Ignore transient poll error
+      }
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 15000);
+
+    function createSwitch(checked, onToggle, disabled = false) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'switch';
+      btn.setAttribute('role', 'switch');
+      btn.setAttribute('aria-checked', String(Boolean(checked)));
+      btn.disabled = Boolean(disabled);
+      const thumb = document.createElement('span');
+      thumb.className = 'switch-thumb';
+      btn.appendChild(thumb);
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        const next = btn.getAttribute('aria-checked') !== 'true';
+        btn.setAttribute('aria-checked', String(next));
+        onToggle(next, btn);
+      });
+      return btn;
+    }
+
+    function renderUserSettings(settings, overridesCount) {
+      userSettingsDraft = { ...(settings || {}) };
+      document.getElementById('ud-bot-title').textContent = userSettingsDraft.BOT_NAME || 'Queen Lasii Mini';
+      const ovCount = Number(overridesCount || 0);
+      document.getElementById('ud-overrides-text').textContent = ovCount
+        ? `Changes apply strictly to your own session · ${ovCount} custom overrides active.`
+        : 'Changes apply strictly to your own session · currently using defaults.';
+      document.getElementById('u-bot-name').value = userSettingsDraft.BOT_NAME || 'Queen Lasii Mini';
+      document.getElementById('u-prefix').value = userSettingsDraft.PREFIX || '.';
+      document.getElementById('u-mode').value = userSettingsDraft.BOT_MODE || 'public';
+      document.getElementById('u-owner').value = userSettingsDraft.OWNER_NUMBER || '';
+      document.getElementById('u-ai-provider').value = userSettingsDraft.AI_PROVIDER || 'auto';
+      document.getElementById('u-cooldown').value = String(userSettingsDraft.STATUS_REPLY_COOLDOWN_MIN ?? 30);
+      document.getElementById('u-status-emojis').value = Array.isArray(userSettingsDraft.STATUS_REACT_EMOJIS)
+        ? userSettingsDraft.STATUS_REACT_EMOJIS.join(', ')
+        : '';
+      document.getElementById('u-status-msg').value = userSettingsDraft.STATUS_REPLY_MESSAGE || '';
+      document.getElementById('u-anticall-msg').value = userSettingsDraft.ANTI_CALL_MESSAGE || '';
+
+      const container = document.getElementById('u-toggles-container');
+      container.replaceChildren();
+      for (const [key, title, desc] of TOGGLE_DEFS) {
+        const row = document.createElement('div');
+        row.className = 'toggle-item';
+        const info = document.createElement('div');
+        const t = document.createElement('div');
+        t.className = 'toggle-title';
+        t.textContent = title;
+        const d = document.createElement('div');
+        d.className = 'toggle-desc';
+        d.textContent = desc;
+        info.append(t, d);
+
+        const sw = createSwitch(Boolean(userSettingsDraft[key]), (next) => {
+          userSettingsDraft[key] = next;
+        });
+        row.append(info, sw);
+        container.appendChild(row);
+      }
+    }
+
+    function renderUserCommands() {
+      const q = document.getElementById('u-cmd-search').value.trim().toLowerCase();
+      const filtered = userCommands.filter((c) => {
+        if (!q) return true;
+        return (
+          String(c.command_name || '').toLowerCase().includes(q) ||
+          String(c.category || '').toLowerCase().includes(q) ||
+          String(c.description || '').toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById('u-cmd-count').textContent = `${filtered.length} / ${userCommands.length} commands`;
+      const tbody = document.getElementById('u-cmd-body');
+      tbody.replaceChildren();
+
+      if (!filtered.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.style.color = 'var(--ink-muted)';
+        td.textContent = 'No commands match your search.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      for (const cmd of filtered) {
+        const tr = document.createElement('tr');
+        const locked = Boolean(cmd.protected) || cmd.global_enabled === false;
+        if (!cmd.session_enabled || cmd.global_enabled === false) {
+          tr.className = 'row-muted';
+        }
+
+        const tdName = document.createElement('td');
+        tdName.className = 'mono';
+        tdName.style.fontWeight = '500';
+        tdName.textContent = `.${cmd.command_name}`;
+
+        const tdCat = document.createElement('td');
+        tdCat.style.color = 'var(--ink-muted)';
+        tdCat.textContent = String(cmd.category || 'misc');
+
+        const tdDesc = document.createElement('td');
+        tdDesc.textContent = cmd.description || '—';
+
+        const tdAvail = document.createElement('td');
+        tdAvail.className = 'state-text';
+        if (cmd.protected) {
+          tdAvail.classList.add('state-muted');
+          tdAvail.textContent = 'Core';
+        } else if (cmd.global_enabled === false) {
+          tdAvail.classList.add('state-offline');
+          tdAvail.textContent = 'Disabled by admin';
+        } else {
+          tdAvail.classList.add(cmd.session_enabled ? 'state-online' : 'state-muted');
+          tdAvail.textContent = cmd.session_enabled ? 'Active' : 'Off';
+        }
+
+        const tdToggle = document.createElement('td');
+        tdToggle.style.textAlign = 'right';
+        const sw = createSwitch(
+          Boolean(cmd.session_enabled) && cmd.global_enabled !== false,
+          async (next, btnEl) => {
+            btnEl.disabled = true;
+            try {
+              const res = await userFetch(`/api/user/commands/${encodeURIComponent(cmd.command_name)}`, {
+                method: 'PUT',
+                body: JSON.stringify({ enabled: next })
+              });
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.error || 'Could not update command.');
+              cmd.session_enabled = Boolean(data.session_enabled);
+              tr.className = cmd.session_enabled ? '' : 'row-muted';
+              tdAvail.className = `state-text ${cmd.session_enabled ? 'state-online' : 'state-muted'}`;
+              tdAvail.textContent = cmd.session_enabled ? 'Active' : 'Off';
+              showDashOk(`.${cmd.command_name} turned ${cmd.session_enabled ? 'on' : 'off'} for your bot.`);
+            } catch (err) {
+              btnEl.setAttribute('aria-checked', String(!next));
+              showDashError(err.message);
+            } finally {
+              btnEl.disabled = locked;
+            }
+          },
+          locked
+        );
+        tdToggle.appendChild(sw);
+
+        tr.append(tdName, tdCat, tdDesc, tdAvail, tdToggle);
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById('u-cmd-search').addEventListener('input', renderUserCommands);
+
+    function renderUserLogs(logs, statusLogs) {
+      const cmdBody = document.getElementById('u-cmd-logs-body');
+      cmdBody.replaceChildren();
+      if (!logs.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.style.color = 'var(--ink-muted)';
+        td.textContent = 'No commands executed yet for your bot.';
+        tr.appendChild(td);
+        cmdBody.appendChild(tr);
+      } else {
+        for (const l of logs) {
+          const tr = document.createElement('tr');
+          const c1 = document.createElement('td');
+          c1.className = 'mono';
+          c1.textContent = `.${l.command_name}`;
+          const c2 = document.createElement('td');
+          c2.className = 'mono';
+          c2.textContent = l.sender || '—';
+          const c3 = document.createElement('td');
+          c3.className = `state-text ${l.succeeded ? 'state-online' : 'state-offline'}`;
+          c3.textContent = l.succeeded ? 'OK' : 'Error';
+          const c4 = document.createElement('td');
+          c4.className = 'mono';
+          c4.style.color = 'var(--ink-muted)';
+          c4.textContent = l.executed_at ? new Date(l.executed_at).toLocaleTimeString() : '—';
+          tr.append(c1, c2, c3, c4);
+          cmdBody.appendChild(tr);
+        }
+      }
+
+      const stBody = document.getElementById('u-status-logs-body');
+      stBody.replaceChildren();
+      if (!statusLogs.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 3;
+        td.style.color = 'var(--ink-muted)';
+        td.textContent = 'No status replies sent yet.';
+        tr.appendChild(td);
+        stBody.appendChild(tr);
+      } else {
+        for (const s of statusLogs) {
+          const tr = document.createElement('tr');
+          const c1 = document.createElement('td');
+          c1.textContent = s.sender_name || 'Unknown';
+          const c2 = document.createElement('td');
+          c2.style.color = 'var(--ink-secondary)';
+          c2.textContent = s.reply_text || '';
+          const c3 = document.createElement('td');
+          c3.className = 'mono';
+          c3.style.color = 'var(--ink-muted)';
+          c3.textContent = s.replied_at ? new Date(s.replied_at).toLocaleTimeString() : '—';
+          tr.append(c1, c2, c3);
+          stBody.appendChild(tr);
+        }
+      }
+    }
+
+    async function loadUserDashboard() {
+      const res = await userFetch('/api/user/me');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not load your bot.');
+
+      const sess = data.session || {};
+      const online = Boolean(sess.online);
+      const rawStatus = String(sess.status || 'offline').toLowerCase();
+      const statusEl = document.getElementById('ud-status-text');
+      statusEl.className = 'state-text';
+      if (online) {
+        statusEl.classList.add('state-online');
+        statusEl.textContent = 'Online';
+      } else if (rawStatus === 'pairing') {
+        statusEl.classList.add('state-pairing');
+        statusEl.textContent = 'Pairing';
+      } else {
+        statusEl.classList.add('state-offline');
+        statusEl.textContent = rawStatus.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+      }
+
+      document.getElementById('ud-session-meta').textContent = `+${sess.phone_number || '—'} · ${sess.session_id || '—'}`;
+      document.getElementById('ud-logout-wa-btn').disabled = !online && rawStatus === 'logged_out';
+
+      renderUserSettings(data.settings, data.overridesCount);
+      userCommands = Array.isArray(data.commands) ? data.commands : [];
+      renderUserCommands();
+      renderUserLogs(data.logs || [], data.statusLogs || []);
+
+      publicView.classList.add('hidden');
+      dashView.classList.remove('hidden');
+    }
+
+    // Create / Pair Bot Form
+    const pairForm = document.getElementById('pair-form');
+    const pairSubmit = document.getElementById('pair-submit');
+    const pairError = document.getElementById('pair-error');
+    const pairResult = document.getElementById('pair-result');
+
+    pairForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      pairError.classList.add('hidden');
+      pairResult.classList.add('hidden');
+
+      const cleaned = document.getElementById('phone-input').value.replace(/[^0-9]/g, '');
+      const pin = document.getElementById('pair-pin-input').value.trim();
+      const botName = document.getElementById('pair-botname').value.trim();
+      const prefix = document.getElementById('pair-prefix').value.trim();
+      const botMode = document.getElementById('pair-mode').value;
+
+      if (cleaned.length < 7 || cleaned.length > 16) {
+        pairError.textContent = 'Enter a valid WhatsApp number with country code (e.g. 94771234567).';
+        pairError.classList.remove('hidden');
+        return;
+      }
+      if (pin.length < 6) {
+        pairError.textContent = 'Choose a personal PIN with at least 6 characters.';
+        pairError.classList.remove('hidden');
+        return;
+      }
+
+      pairSubmit.disabled = true;
+      pairSubmit.textContent = I18N[lang].generating;
+
+      try {
+        const res = await fetch('/api/user/pair', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            number: cleaned,
+            pin,
+            botName: botName || undefined,
+            prefix: prefix || undefined,
+            botMode
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Failed to create bot.');
+
+        if (data.token) userToken = data.token;
+        document.getElementById('pair-pin-input').value = '';
+
+        if (data.alreadyConnected && userToken) {
+          await loadUserDashboard();
+          showDashOk(data.message || 'Your bot is already connected.');
+          return;
+        }
+        if (!data.code) throw new Error('Pairing code was not returned.');
+
+        lastRawCode = String(data.code);
+        document.getElementById('pair-code').textContent = lastRawCode.length === 8
+          ? `${lastRawCode.slice(0, 4)} - ${lastRawCode.slice(4)}`
+          : lastRawCode;
+        pairResult.classList.remove('hidden');
+        refreshStatus();
+      } catch (err) {
+        pairError.textContent = err.message || 'Pairing failed.';
+        pairError.classList.remove('hidden');
+      } finally {
+        pairSubmit.disabled = false;
+        pairSubmit.textContent = I18N[lang].generateBtn;
+      }
+    });
+
+    document.getElementById('open-dash-after-pair').addEventListener('click', async () => {
+      if (!userToken) return;
+      clearDashAlerts();
+      try {
+        await loadUserDashboard();
+      } catch (err) {
+        pairError.textContent = err.message;
+        pairError.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', async () => {
+      if (!lastRawCode) return;
+      const btn = document.getElementById('copy-btn');
+      try {
+        await navigator.clipboard.writeText(lastRawCode);
+        btn.textContent = I18N[lang].copied;
+        setTimeout(() => { btn.textContent = I18N[lang].copyBtn; }, 1600);
+      } catch {
+        // Ignore clipboard errors
+      }
+    });
+
+    // Sign In Form
+    const loginForm = document.getElementById('login-form');
+    const loginSubmit = document.getElementById('login-submit');
+    const loginError = document.getElementById('login-error');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.classList.add('hidden');
+      const cleaned = document.getElementById('login-phone').value.replace(/[^0-9]/g, '');
+      const pin = document.getElementById('login-pin').value.trim();
+
+      if (cleaned.length < 7 || cleaned.length > 16 || !pin) {
+        loginError.textContent = 'Enter your WhatsApp number and personal PIN.';
+        loginError.classList.remove('hidden');
+        return;
+      }
+
+      loginSubmit.disabled = true;
+      loginSubmit.textContent = I18N[lang].loggingIn;
+      try {
+        const res = await fetch('/api/user/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ number: cleaned, pin })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) throw new Error(data.error || 'Sign in failed.');
+        userToken = data.token;
+        document.getElementById('login-pin').value = '';
+        clearDashAlerts();
+        await loadUserDashboard();
+      } catch (err) {
+        loginError.textContent = err.message || 'Sign in failed.';
+        loginError.classList.remove('hidden');
+      } finally {
+        loginSubmit.disabled = false;
+        loginSubmit.textContent = I18N[lang].loginBtn;
+      }
+    });
+
+    // Workspace Actions
+    document.getElementById('ud-refresh-btn').addEventListener('click', () => {
+      clearDashAlerts();
+      loadUserDashboard().catch((err) => showDashError(err.message));
+    });
+
+    document.getElementById('ud-repair-btn').addEventListener('click', async () => {
+      clearDashAlerts();
+      const btn = document.getElementById('ud-repair-btn');
+      btn.disabled = true;
+      try {
+        const res = await userFetch('/api/user/repair', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not generate pairing code.');
+        if (data.alreadyConnected) {
+          showDashOk(data.message || 'Your bot is already connected.');
+          return;
+        }
+        if (data.code) {
+          lastRepairCode = String(data.code);
+          document.getElementById('ud-repair-code').textContent = lastRepairCode.length === 8
+            ? `${lastRepairCode.slice(0, 4)} - ${lastRepairCode.slice(4)}`
+            : lastRepairCode;
+          document.getElementById('ud-repair-box').classList.remove('hidden');
+          await loadUserDashboard();
+        }
+      } catch (err) {
+        showDashError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('ud-repair-copy').addEventListener('click', async () => {
+      if (!lastRepairCode) return;
+      const btn = document.getElementById('ud-repair-copy');
+      try {
+        await navigator.clipboard.writeText(lastRepairCode);
+        btn.textContent = I18N[lang].copied;
+        setTimeout(() => { btn.textContent = I18N[lang].copyBtn; }, 1600);
+      } catch {
+        // Ignore clipboard errors
+      }
+    });
+
+    document.getElementById('ud-repair-close').addEventListener('click', () => {
+      document.getElementById('ud-repair-box').classList.add('hidden');
+    });
+
+    document.getElementById('ud-logout-wa-btn').addEventListener('click', async () => {
+      clearDashAlerts();
+      const btn = document.getElementById('ud-logout-wa-btn');
+      btn.disabled = true;
+      try {
+        const res = await userFetch('/api/user/logout', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to logout WhatsApp session.');
+        showDashOk('WhatsApp session logged out. Generate a new pairing code anytime.');
+        await loadUserDashboard();
+      } catch (err) {
+        showDashError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Inline Delete Bot Confirmation
+    const delConfirm = document.getElementById('ud-delete-confirm');
+    document.getElementById('ud-delete-btn').addEventListener('click', () => {
+      delConfirm.classList.remove('hidden');
+    });
+    document.getElementById('ud-delete-cancel').addEventListener('click', () => {
+      delConfirm.classList.add('hidden');
+    });
+    document.getElementById('ud-delete-yes').addEventListener('click', async () => {
+      const btn = document.getElementById('ud-delete-yes');
+      btn.disabled = true;
+      try {
+        const res = await userFetch('/api/user/bot', { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Delete failed.');
+        signOut();
+      } catch (err) {
+        delConfirm.classList.add('hidden');
+        showDashError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Save Settings
+    document.getElementById('ud-settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearDashAlerts();
+      const btn = document.getElementById('u-save-btn');
+      btn.disabled = true;
+      try {
+        const emojisRaw = document.getElementById('u-status-emojis').value
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean);
+
+        const payload = {
+          ...userSettingsDraft,
+          BOT_NAME: document.getElementById('u-bot-name').value.trim() || 'Queen Lasii Mini',
+          PREFIX: document.getElementById('u-prefix').value.trim() || '.',
+          BOT_MODE: document.getElementById('u-mode').value,
+          OWNER_NUMBER: document.getElementById('u-owner').value.replace(/[^0-9]/g, ''),
+          AI_PROVIDER: document.getElementById('u-ai-provider').value,
+          STATUS_REPLY_COOLDOWN_MIN: Number(document.getElementById('u-cooldown').value) || 0,
+          STATUS_REACT_EMOJIS: emojisRaw.length ? emojisRaw : ['👑', '💛', '✨'],
+          STATUS_REPLY_MESSAGE: document.getElementById('u-status-msg').value,
+          ANTI_CALL_MESSAGE: document.getElementById('u-anticall-msg').value
+        };
+
+        const res = await userFetch('/api/user/settings', {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save settings.');
+        renderUserSettings(data.settings, data.overridesCount);
+        showDashOk('Settings saved strictly to your bot session.');
+      } catch (err) {
+        showDashError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Inline Reset Defaults
+    const resetConfirm = document.getElementById('u-reset-confirm');
+    document.getElementById('u-reset-btn').addEventListener('click', () => {
+      resetConfirm.classList.remove('hidden');
+    });
+    document.getElementById('u-reset-cancel').addEventListener('click', () => {
+      resetConfirm.classList.add('hidden');
+    });
+    document.getElementById('u-reset-yes').addEventListener('click', async () => {
+      const btn = document.getElementById('u-reset-yes');
+      btn.disabled = true;
+      try {
+        const res = await userFetch('/api/user/settings', { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Reset failed.');
+        renderUserSettings(data.settings, data.overridesCount);
+        resetConfirm.classList.add('hidden');
+        showDashOk('Settings reset to defaults.');
+        await loadUserDashboard();
+      } catch (err) {
+        resetConfirm.classList.add('hidden');
+        showDashError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Change PIN
+    document.getElementById('u-pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearDashAlerts();
+      const btn = document.getElementById('u-pin-save-btn');
+      const currentPin = document.getElementById('u-current-pin').value.trim();
+      const newPin = document.getElementById('u-new-pin').value.trim();
+      btn.disabled = true;
+      try {
+        const res = await userFetch('/api/user/pin', {
+          method: 'PUT',
+          body: JSON.stringify({ currentPin, newPin })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not update PIN.');
+        document.getElementById('u-current-pin').value = '';
+        document.getElementById('u-new-pin').value = '';
+        showDashOk('Personal PIN updated.');
+      } catch (err) {
+        showDashError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
