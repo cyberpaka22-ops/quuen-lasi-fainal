@@ -1,0 +1,8 @@
+{
+  "name": "Queen Lasii Mini",
+  "description": "Zero-lag MongoDB WhatsApp bot with Mod Baileys interactive buttons, AI assistant, and status auto reply.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

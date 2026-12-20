@@ -1,0 +1,42 @@
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  output: 'standalone',
+  reactStrictMode: true,
+  eslint: {
+    ignoreDuringBuilds: true
+  },
+  typescript: {
+    ignoreBuildErrors: false
+  },
+  serverExternalPackages: [
+    '@rexxhayanasi/elaina-baileys',
+    'pino',
+    'mongodb',
+    'node-cache',
+    'axios',
+    'file-type',
+    'mime-types'
+  ],
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'picsum.photos',
+        port: '',
+        pathname: '/**'
+      }
+    ]
+  },
+  transpilePackages: ['motion'],
+  webpack: (config, { dev }) => {
+    if (dev && process.env.DISABLE_HMR === 'true') {
+      config.watchOptions = {
+        ignored: /.*/
+      };
+    }
+    return config;
+  }
+};
+
+export default nextConfig;
